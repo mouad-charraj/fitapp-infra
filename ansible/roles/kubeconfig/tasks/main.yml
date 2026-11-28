@@ -1,0 +1,29 @@
+---
+- name: Read the admin kubeconfig from the master
+  ansible.builtin.slurp:
+    src: /etc/rancher/k3s/k3s.yaml
+  register: k3s_kubeconfig
+  no_log: true
+
+- name: Create ~/.kube on your laptop
+  ansible.builtin.file:
+    path: "{{ kubeconfig_local_path | dirname }}"
+    state: directory
+    mode: "0700"
+  delegate_to: localhost
+  become: false
+
+- name: Save kubeconfig locally, pointing at the master public IP
+  ansible.builtin.copy:
+    dest: "{{ kubeconfig_local_path }}"
+    mode: "0600"
+    content: >-
+      {{ k3s_kubeconfig.content | b64decode
+         | replace('https://127.0.0.1:6443', 'https://' ~ master_public_ip ~ ':6443') }}
+  delegate_to: localhost
+  become: false
+  no_log: true # contains the cluster admin certificate
+
+- name: How to use it
+  ansible.builtin.debug:
+    msg: "export KUBECONFIG={{ kubeconfig_local_path }} && kubectl get nodes"

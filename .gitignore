@@ -2,12 +2,18 @@
 **/.terraform/*
 *.tfstate
 *.tfstate.*
+.terraform.tfstate.lock.info
 *.tfplan
 tfplan
 crash.log
 crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
 # real variable files may contain personal data (email, IPs) -> keep only the examples in git
 *.tfvars
+*.tfvars.json
 !*.tfvars.example
 # NOTE: .terraform.lock.hcl IS committed (pins exact provider versions for the whole team)
 
@@ -15,12 +21,41 @@ crash.*.log
 ansible/inventory/hosts.ini
 ansible/.known_hosts
 *.retry
+.vault_pass*
+vault_pass*
+vault-password*
 
 # --- Kubernetes credentials ---
 *.kubeconfig
-kubeconfig*
+kubeconfig
+kubeconfig.*
+kubeconfig-*
+k3s.yaml
+# the Ansible role that FETCHES the kubeconfig is code, not a credential -> keep it
+!ansible/roles/kubeconfig/
+
+# --- Keys, certificates, env files (never commit) ---
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+*_azure
+*_azure.pub
+.env
+.env.*
+!.env.example
+*.secret
+secrets.*
 
 # --- Misc ---
 .DS_Store
+Thumbs.db
+desktop.ini
 .vscode/
 .idea/
+*.log
+*.swp
+*~
